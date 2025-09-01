@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>メンヘラ性格診断</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      /* 画像を背景に設定。ファイル名は適宜変更してください */
+      background-image: url('menhera_bg.png'); /* 画像ファイル名をここに変更 */
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .content {
+      background: rgba(255, 255, 255, 0.85);
+      max-width: 540px;
+      margin: 40px auto;
+      padding: 2em 2em 1em 2em;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px #ccc;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1.5em;
+      color: #8333a6;
+      text-shadow: 1px 1px 0 #fff, 2px 2px 4px #b083c9;
+    }
+    .question { margin-top: 2em; }
+    .choices label { display: block; margin-bottom: 8px; }
+    #result { margin-top: 2em; font-size: 1.15em; font-weight: bold; background: #fff; padding: 1em; border-radius: 8px; box-shadow: 0 2px 8px #ccc; }
+    .type-title { font-size: 1.2em; font-weight: bold; margin-bottom: 0.4em; color: #e14e9a; }
+    ul { margin-top: 0.5em; }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1>メンヘラ性格診断</h1>
+    <form id="diagnosisForm">
+      <div class="question">
+        <div>1. 好きな人がLINEを未読スルーしたらどうする？</div>
+        <div class="choices">
+          <label><input type="radio" name="q1" value="1" required> 忙しそうだし待つ</label>
+          <label><input type="radio" name="q1" value="2"> 一回だけ送ってみよう</label>
+          <label><input type="radio" name="q1" value="3"> もしかして傷つけちゃた？</label>
+          <label><input type="radio" name="q1" value="4"> SNSをチェックしにいく</label>
+        </div>
+      </div>
+      <div class="question">
+        <div>2. 好きな人のSNSは反応する？</div>
+        <div class="choices">
+          <label><input type="radio" name="q2" value="1" required> そんなに見ない</label>
+          <label><input type="radio" name="q2" value="2"> たまに反応する</label>
+          <label><input type="radio" name="q2" value="3"> 反応はしないけど全部チェックする</label>
+          <label><input type="radio" name="q2" value="4"> いいね/コメントを頻繁にする</label>
+        </div>
+      </div>
+      <div class="question">
+        <div>3. 恋人が浮気してたらどうする？</div>
+        <div class="choices">
+          <label><input type="radio" name="q3" value="1" required> 証拠を集めて話し合い</label>
+          <label><input type="radio" name="q3" value="2"> 自分も浮気をする</label>
+          <label><input type="radio" name="q3" value="3"> 激怒するか号泣する</label>
+          <label><input type="radio" name="q3" value="4"> 浮気相手に突撃する</label>
+        </div>
+      </div>
+      <div class="question">
+        <div>4. 距離を置きたいと言われらどうする？</div>
+        <div class="choices">
+          <label><input type="radio" name="q4" value="1" required> 仕方ないなと待つ</label>
+          <label><input type="radio" name="q4" value="2"> 何か悪いことした？と聞く</label>
+          <label><input type="radio" name="q4" value="3"> 原因を全部思い返してみる</label>
+          <label><input type="radio" name="q4" value="4"> 絶対に嫌と言う</label>
+        </div>
+      </div>
+      <button type="submit">診断する</button>
+    </form>
+    <div id="result"></div>
+  </div>
+  <script>
+    const percentTable = [5, 15, 25, 30];
+
+    const comments = [
+      {
+        type: "ファッションメンヘラタイプ",
+        range: [0, 30],
+        comment: "あなたは『ファッションメンヘラタイプ』です！",
+        traits: [
+          "病み可愛いが好き(クロミちゃんとか)",
+          "メンタルは普通に安定してる！",
+          "病み系の投稿を見て「わかる」と共感する",
+          "ガチのメンヘラ見たらドン引きする"
+        ]
+      },
+      {
+        type: "かくれメンヘラタイプ",
+        range: [40, 60],
+        comment: "あなたは『かくれメンヘラタイプ』です！",
+        traits: [
+          "普段は陽キャで明るい性格",
+          "本気の恋愛ほど病みやすいかも？",
+          "ストレスを溜め込みやすい",
+          "限界がくるとウルっとする"
+        ]
+      },
+      {
+        type: "執着系メンヘラタイプ",
+        range: [70, 120],
+        comment: "あなたは『執着系メンヘラタイプ』です！",
+        traits: [
+          "好きな人がいないと生きていけない",
+          "SNSを毎日チェックしている",
+          "生活の中心が恋愛になりがち",
+          "距離を置かれるほど執着心が増しやすい"
+        ]
+      }
+    ];
+
+    function getDiagnosis(score) {
+      for (const c of comments) {
+        if (score >= c.range[0] && score <= c.range[1]) {
+          return c;
+        }
+      }
+      // 万一該当しない場合
+      return {
+        type: "診断不能",
+        comment: "該当するタイプがありませんでした。",
+        traits: []
+      };
+    }
+
+    document.getElementById('diagnosisForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let answers = [
+        parseInt(document.querySelector('input[name="q1"]:checked').value),
+        parseInt(document.querySelector('input[name="q2"]:checked').value),
+        parseInt(document.querySelector('input[name="q3"]:checked').value),
+        parseInt(document.querySelector('input[name="q4"]:checked').value)
+      ];
+      let score = answers.reduce((sum, num) => sum + percentTable[num - 1], 0);
+
+      const diagnosis = getDiagnosis(score);
+
+      let html = `<span class="type-title">${diagnosis.comment}</span>`;
+      html += `<div>あなたのメンヘラ度は <span style="color:#e14e9a">${score}%</span> です！</div>`;
+      if (diagnosis.traits.length) {
+        html += `<ul>`;
+        for (const trait of diagnosis.traits) {
+          html += `<li>${trait}</li>`;
+        }
+        html += `</ul>`;
+      }
+      document.getElementById('result').innerHTML = html;
+    });
+  </script>
+</body>
+</html>
